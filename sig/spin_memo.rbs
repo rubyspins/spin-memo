@@ -1,23 +1,34 @@
 # Public signatures of SpinMemo, written by hand, and shipped in the gem.
 #
-# They describe what the code does, not what we would like it to do: a Spinel build with
-# `--rbs sig` trusts them and emits native code from them, so a wrong signature here is a
-# wrong program there. Keep them in step with lib/: bin/verify validates them with
-# `rbs -I sig validate` and builds the parity test with them under `--strict-rbs` and
-# `-DSP_RBS_CHECK`.
-#
-# A parameter the code checks itself stays typed for its callers, and the check stays in
-# the code: label still raises ArgumentError for nil, which every signed slot accepts.
+# A Spinel build with `--rbs sig` trusts them and emits native code from them, so a wrong
+# signature here is a wrong program there. bin/verify validates them and builds the test
+# with them under `--strict-rbs` and `-DSP_RBS_CHECK`.
 module SpinMemo
   VERSION: String
 
   # How many times the library body has run (1 once loaded, whatever the require order).
   def self.init_count: () -> Integer
 
-  # The name trimmed and upcased, with "!". Raises ArgumentError for nil or a blank name.
-  def self.label: (String name) -> String
+  # A value kept by the caches: anything that tells its size in bytes.
+  interface _Sized
+    def bytesize: () -> Integer
+  end
 
-  # The non-empty tags, trimmed, joined with separator. nil tags are skipped. Raises
-  # ArgumentError unless tags is an Array.
-  def self.join_tags: (Array[untyped] tags, ?String separator) -> String
+  # Values by key, at most `entries` of them and `bytes` of their bytesize, oldest first
+  # out. The optional block gives a version: when it moves, the cache empties.
+  class Cache
+    def initialize: (entries: Integer, bytes: Integer) ?{ () -> Integer } -> void
+
+    # The value kept for key, or the block's value, kept when not nil and it fits.
+    def fetch: (untyped key) { () -> untyped } -> untyped
+
+    # Drops key. Returns whether it was kept.
+    def delete: (untyped key) -> bool
+
+    def clear: () -> self
+
+    def size: () -> Integer
+
+    def bytesize: () -> Integer
+  end
 end

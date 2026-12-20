@@ -5,10 +5,14 @@ require_relative "lib/spin_memo"
 Gem::Specification.new do |spec|
   spec.name = "spin-memo"
   spec.version = SpinMemo::VERSION
-  spec.authors = ["Library Maintainers"]
-  spec.summary = "Minimal CRuby and Spinel compatible Ruby library (spin-memo)."
-  spec.description = "Dependency-free Ruby library verified on both CRuby and Spinel."
+  spec.authors = ["SpinMemo contributors"]
+  spec.summary = "Bounded in-process caches for CRuby and Spinel"
+  spec.description = "Small, bounded, thread-safe caches kept in the process's memory. " \
+                     "No dependencies. Compiles natively with Spinel."
   spec.license = "MIT"
+  spec.homepage = "https://github.com/rubyspins/spin-memo"
+  spec.metadata = {"changelog_uri" => "https://github.com/rubyspins/spin-memo/blob/main/CHANGELOG.md",
+                   "source_code_uri" => "https://github.com/rubyspins/spin-memo"}
   spec.required_ruby_version = ">= 3.2"
 
   # Explicit file list works before the first git commit and ships both require spellings.
