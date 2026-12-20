@@ -11,3 +11,4 @@ module SpinMemo
 end
 
 require_relative "spin_memo/cache"
+require_relative "spin_memo/slots"

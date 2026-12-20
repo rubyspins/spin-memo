@@ -18,3 +18,12 @@ version_size=1
 threads_size=10 bytes=20
 fork_child=child parent=parent
 entries_error=entries must be a positive Integer
+slot_miss=one hit=one
+slot_key=two same=two changed=deux
+slot_collide=five evicted=one again
+slot_large=xxxxxxxxx kept=three
+slot_nil=true kept=zero
+batch=six,six,zero outside=not yet after=six
+tokens=t3,t1027,t3,t2051
+clear=fresh
+negative_error=id must not be negative

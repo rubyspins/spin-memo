@@ -31,4 +31,23 @@ module SpinMemo
 
     def bytesize: () -> Integer
   end
+
+  # One value per slot, chosen by id % count. A hit needs the same id and an == key.
+  class Slots
+    def initialize: (Integer count, bytes: Integer) -> void
+
+    # The value kept for id and key, or the block's value, kept when not nil and it fits.
+    # Raises ArgumentError for a negative id.
+    def fetch: (Integer id, ?untyped key) { () -> untyped } -> untyped
+
+    # Yields a snapshot, and writes what it kept when the block returns.
+    def batch: [T] () { (Batch) -> T } -> T
+
+    def clear: () -> self
+
+    class Batch
+      # Like Slots#fetch, but reads the snapshot and keeps the value when the batch ends.
+      def fetch: (Integer id, ?untyped key) { () -> untyped } -> untyped
+    end
+  end
 end

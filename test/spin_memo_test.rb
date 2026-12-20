@@ -79,3 +79,33 @@ begin
 rescue ArgumentError => e
   puts "entries_error=#{e.message}"
 end
+
+# Slots: one value per id % count, a key that must match, a nil or large value not kept.
+slots = SpinMemo::Slots.new(4, bytes: 8)
+puts "slot_miss=#{slots.fetch(1) { "one" }} hit=#{slots.fetch(1) { "uno" }}"
+puts "slot_key=#{slots.fetch(2, ["v1"]) { "two" }} same=#{slots.fetch(2, ["v1"]) { "x" }} changed=#{slots.fetch(2, ["v2"]) { "deux" }}"
+puts "slot_collide=#{slots.fetch(5) { "five" }} evicted=#{slots.fetch(1) { "one again" }}"
+puts "slot_large=#{slots.fetch(3) { "x" * 9 }} kept=#{slots.fetch(3) { "three" }}"
+puts "slot_nil=#{slots.fetch(0) { nil }.nil?} kept=#{slots.fetch(0) { "zero" }}"
+
+# A batch reads one snapshot and writes when it ends.
+outside = ""
+inside = slots.batch do |b|
+  first = b.fetch(6) { "six" }
+  again = b.fetch(6) { "six?" }
+  outside = slots.fetch(6) { "not yet" }
+  "#{first},#{again},#{b.fetch(0) { "zero?" }}"
+end
+puts "batch=#{inside} outside=#{outside} after=#{slots.fetch(6) { "late" }}"
+
+tokens = SpinMemo::Slots.new(1024, bytes: 64)
+ids = [3, 1027, 3, 2051]
+puts "tokens=#{ids.map { |id| tokens.fetch(id) { "t#{id}" } }.join(",")}"
+puts "clear=#{slots.clear.fetch(0) { "fresh" }}"
+
+begin
+  slots.fetch(-1) { "neg" }
+  puts "negative_error=missed"
+rescue ArgumentError => e
+  puts "negative_error=#{e.message}"
+end
