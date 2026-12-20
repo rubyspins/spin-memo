@@ -1,117 +1,70 @@
-# spin-memo
+# SpinMemo
 
-A minimal, dependency-free Ruby gem template that works on **CRuby** (via RubyGems and Bundler) and **Spinel** (via `spin` packages and native AOT compilation) from day one.
+Small, bounded caches kept in the process's memory. The same code runs on CRuby and
+compiles to a native binary with [Spinel](https://github.com/matz/spinel). No
+dependencies. Every cache is safe to share between threads.
 
-Built on top of upstream Spinel's library workflow (`spin new mylib --lib`) with RubyGems packaging, dual-spelling `Bundler.require` support, single-initialization checks, and cross-runtime parity verification.
-
-## Quick start
-
-### Option A: Create a sibling gem locally
-
-```sh
-./bin/new-gem spin-slug          # Ruby Spins family name
-# or any independent name:
-./bin/new-gem my-library
+```ruby
+# Gemfile: gem "spin-memo"
+require "spin_memo"
 ```
 
-`bin/new-gem` creates a clean sibling directory (`../spin-slug`) without touching this template checkout, copying `.git`, or inheriting credentials.
+## Cache
 
-### Option B: GitHub "Use this template"
+Values by key, at most `entries` of them and `bytes` of their `bytesize`. The oldest
+goes first.
 
-After creating your repository from this template and cloning it locally, run the one-time in-place rename:
+```ruby
+AVATARS = SpinMemo::Cache.new(entries: 64, bytes: 4 * 1024 * 1024) { DATA.version }
 
-```sh
-./bin/new-gem --in-place spin-slug
+avatar = AVATARS.fetch(token) { render_avatar(token) }
 ```
 
-Then update the editable metadata in `spin-slug.gemspec`, `LICENSE`, and this `README.md`.
+- A value must respond to `bytesize`. A Struct can define it.
+- A nil value, or one larger than `bytes`, is returned but not kept.
+- The optional block gives a version, such as an Integer that changes with the data. It
+  is asked before the lookup and again before keeping a value. When it moves, the cache
+  empties, and a value computed while it moved is not kept.
+- A forked child starts empty.
+- Two threads that miss the same key may both run the block. The first value kept wins.
+- `delete(key)`, `clear`, `size` and `bytesize`.
 
-### Verify both runtimes
+Keys are not counted in `bytes`. Keep them small.
 
-```sh
-./bin/verify
+## Slots
+
+A fixed number of slots, one value each, chosen by `id % count`. A value stays until
+another id lands in its slot. With a key too, a hit also needs the kept key to be `==`.
+
+```ruby
+TOKENS = SpinMemo::Slots.new(1024, bytes: 256)
+TOKENS.fetch(user.id) { sign(user.id) }
+
+FRAGMENTS = SpinMemo::Slots.new(256, bytes: 8 * 1024)
+FRAGMENTS.batch do |batch|
+  messages.map { |m| batch.fetch(m.id, [m.updated_at, m.body]) { render(m) } }.join
+end
 ```
 
-To emit a machine-readable compatibility report (including gem version, source digest, compiler repository and full revision, target, platform, adapter, entry points, commands, separated `compile`/`load`/`behavior`/`unsupported_or_skipped` stages, and outcome):
+`batch` takes one snapshot, so reads in it take no lock. What it computed is written
+under the lock once, when the block returns. Ids must be 0 or more. A nil value, or one
+larger than `bytes`, is not kept.
 
-```sh
-./bin/verify --spinel-root /path/to/spinel --report build/compat-report.json
-./bin/compat-report check build/compat-report.json --compiler-repo ... --compiler-rev ...
-./bin/compat-report table build/compat-report.json
+## PerSecond
+
+A value recomputed at most once per wall-clock second in each thread, with no lock.
+
+```ruby
+HOUR_AGO = SpinMemo::PerSecond.new { |now| Time.at(now - 3600).utc.strftime("%F %T.%6N") }
+HOUR_AGO.value
 ```
 
-`bin/verify` exits nonzero if any tool is missing, compilation fails, or CRuby and Spinel disagree:
+## Development
 
-1. Checks version agreement across `spin.toml`, `lib/spin_memo.rb`, and `spin-memo.gemspec`.
-2. Runs `ruby -Ilib test/spin_memo_test.rb` and `spin test` against the committed `test/spin_memo_test.expected` snapshot (never silently regenerating snapshots).
-3. Validates `sig/` with `rbs -I sig validate` and builds the same test with Spinel seeded from it (`--rbs sig --strict-rbs`, C compiled with `-DSP_RBS_CHECK`), against the same snapshot.
-4. Builds and installs the `.gem` into an isolated `GEM_HOME`/`GEM_PATH`, runs `bundle install --local` with a plain `Gemfile` (`gem "spin-memo"`, no `require:` override), asserts `Bundler.require` defines the exact constant and version, and checks both require orders execute initialization exactly once, and checks the installed gem ships `sig/spin_memo.rbs`.
-5. Scaffolds an independent sibling Spinel app (`spin new consumer && spin add spin-memo --path ...`), tests each literal `require` spelling via `spin run`, and compares stdout and exit status against the installed CRuby gem.
-
-## Package layout (one implementation)
-
-| File | Responsibility |
-| --- | --- |
-| `lib/spin_memo.rb` | Canonical `SpinMemo` implementation |
-| `lib/spin-memo.rb` | `require_relative "spin_memo"` for plain `Bundler.require` |
-| `spin-memo.rb` | `require_relative "lib/spin_memo"` for `spin` package default `require "spin-memo"` |
-| `spin_memo.rb` | `require_relative "lib/spin_memo"` for explicit native `require "spin_memo"` |
-| `spin.toml` | Spinel package manifest (`[package]` name and version) |
-| `sig/spin_memo.rbs` | Handwritten RBS signatures for the public API, shipped in the gem |
-| `spin-memo.gemspec` | RubyGems package specification (works before first git commit) |
-| `test/spin_memo_test.rb` | Pure Spinel-compilable parity test (CRuby-only tooling stays in `bin/verify`) |
-
-For single-word gem names without hyphens (for example `mylib`), `bin/new-gem` omits the redundant hyphenated forwarding files automatically.
-
-## Type signatures (RBS)
-
-Every gem made from this template ships handwritten RBS signatures for its public API in `sig/spin_memo.rbs` (`bin/new-gem` renames it with the gem). Editors and type checkers that read RBS pick them up from the installed gem, and `bin/verify` needs the `rbs` gem (`gem install rbs`) to validate them.
-
-Spinel can take them too, with `--rbs`. It trusts a signature and emits native code from it, so a wrong signature is a wrong native program. Build with `--strict-rbs`: it refuses a build where the code contradicts a signature or silently drops one, which a plain `--rbs` build ignores. `-DSP_RBS_CHECK` in the C flags also aborts when a value reaches a signed slot with another type at run time. `bin/verify` builds the parity test that way:
-
-```sh
-spinel --strict-require --rbs sig --strict-rbs --cc="cc -DSP_RBS_CHECK" -I lib test/spin_memo_test.rb -o build/test/spin_memo_test_rbs
-```
-
-Conventions, from the Ruby Spins gems that adopted RBS:
-
-- Write the signature from the code, and change both together. Keep the run-time checks in the code: a signed build still passes nil and values whose type is known only at run time.
-- In Spinel, `untyped` (and a union such as `:a | :b`) pins a slot to a boxed value. An interface (`_Database`) or a generic method (`[T]`) is left to Spinel's own inference. Describe a dependency without signatures by an interface of the methods you call.
-- Where `--strict-rbs` refuses a value that comes out of an untyped source (a database row, a header), convert it at the source (`.to_i`) when the value stays the same, or declare the slot `untyped`.
-- `spinel_rbs_extract sig` prints the seed each signature becomes.
-
-## Compatibility & tested revisions
-
-Report only verified combinations here. Distinguish upstream `matz/spinel` releases from fork builds.
-
-| Runtime | Revision / tag | OS & arch | Compiler | Verified checks |
-| --- | --- | --- | --- | --- |
-| CRuby | `4.0.10` (`a704b7cd95`) | macOS arm64 | — | Direct test, isolated gem install, `Bundler.require`, dual-order load |
-| Spinel (fork pin) | `2026.11.29+5440` (`2cee0d012074`) | macOS arm64 | Apple clang 17.0.0 | `spin test`, sibling `--path` and `--git` consumer apps |
-| Spinel (upstream release) | `2026.11.29` (`355f03cb3c2b`) | Linux amd64, macOS arm64 | System `cc` | Configured in `.github/workflows/ci.yml` (verified in CI) |
-
-### Upstream Spinel references (pinned to `2026.11.29`)
-
-- [Library workflow (`docs/spin.md`)](https://github.com/matz/spinel/blob/355f03cb3c2b2fa2ce345dce8986419a0e8b815d/docs/spin.md#starting-a-library)
-- [Limitations (`docs/limitations.md`)](https://github.com/matz/spinel/blob/355f03cb3c2b2fa2ce345dce8986419a0e8b815d/docs/limitations.md)
-- [`require` resolution (`docs/require.md`)](https://github.com/matz/spinel/blob/355f03cb3c2b2fa2ce345dce8986419a0e8b815d/docs/require.md)
-- [Upstream contribution guidance (`CONTRIBUTING.md`)](https://github.com/matz/spinel/blob/355f03cb3c2b2fa2ce345dce8986419a0e8b815d/CONTRIBUTING.md)
-
-### Known gaps
-
-- `spin` resolves package root requires relative to the package root, while RubyGems/Bundler resolves from `lib/`. Keeping the thin root and `lib/` forwarding files bridges both worlds with one implementation.
-- Dynamic `require` expressions and runtime `$LOAD_PATH` mutations are unsupported under Spinel AOT (`--strict-require` / `spin build`); keep every `require` literal.
-- Publishing to `spin-index` stays manual.
-
-## Releasing
-
-Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`: it pushes the gem to RubyGems and creates the GitHub release from `CHANGELOG.md`, so the two never drift.
-
-Before the first release:
-
-1. Add a [pending trusted publisher](https://rubygems.org/profile/oidc/pending_trusted_publishers) for the gem: this repository, workflow `release.yml`, no environment.
-2. Set the repository variable `RUBYGEMS_OWNER` to the account ID that page shows: `gh variable set RUBYGEMS_OWNER --body ID`. RubyGems refuses to create a gem without it.
+`./bin/verify` runs the test on CRuby and Spinel, with and without the signatures in
+`sig/`, and checks the gem installs and loads both ways. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT

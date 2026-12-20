@@ -220,14 +220,15 @@ def consumer_script(require_spelling, const_name)
   <<~RUBY
     require "#{require_spelling}"
     puts "version=\#{#{const_name}::VERSION}"
-    puts "ascii=\#{#{const_name}.label("ruby")}"
-    puts "unicode=\#{#{const_name}.label("ルビー ruby")}"
-    puts "tags=\#{#{const_name}.join_tags(["ruby", "", "ルビー", nil, "native"])}"
+    cache = #{const_name}::Cache.new(entries: 2, bytes: 16)
+    puts "miss=\#{cache.fetch("ruby") { "ルビー" }}"
+    puts "hit=\#{cache.fetch("ruby") { "again" }}"
+    puts "size=\#{cache.size} bytes=\#{cache.bytesize}"
     begin
-      #{const_name}.label("   ")
-      puts "blank_error=missed"
+      #{const_name}::Cache.new(entries: 0, bytes: 1)
+      puts "entries_error=missed"
     rescue ArgumentError => e
-      puts "blank_error=\#{e.message}"
+      puts "entries_error=\#{e.message}"
     end
   RUBY
 end

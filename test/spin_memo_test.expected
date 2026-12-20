@@ -1,9 +1,34 @@
 version=0.1.0
 init_count=1
-ascii=RUBY!
-trimmed=SPINEL!
-unicode=ルビー RUBY!
-tags=ruby · ルビー · native
-empty_tags=
-blank_error=name must not be blank
-nil_error=name must be a non-empty String
+cache_miss=one
+cache_hit=one
+cache_calls=1
+cache_size=1 bytes=3
+evict_count=new size=3 bytes=7
+evict_bytes=C size=2 bytes=9
+too_large=xxxxxxxxxxx kept=small
+nil_value=true size=2
+delete=true again=false bytes=1
+clear_size=0 bytes=0
+struct_hit=image/svg+xml
+version_hit=v1
+version_moved=v2
+version_race=raced kept=fresh
+version_size=1
+threads_size=10 bytes=20
+fork_child=child parent=parent
+entries_error=entries must be a positive Integer
+slot_miss=one hit=one
+slot_key=two same=two changed=deux
+slot_collide=five evicted=one again
+slot_large=xxxxxxxxx kept=three
+slot_nil=true kept=zero
+batch=six,six,zero outside=not yet after=six
+tokens=t3,t1027,t3,t2051
+clear=fresh
+negative_error=id must not be negative
+per_second_calls_match_seconds=true
+per_second_value=true
+per_second_other_thread=true
+per_second_separate=true
+per_second_error=PerSecond needs a block
