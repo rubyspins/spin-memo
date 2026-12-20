@@ -27,3 +27,8 @@ batch=six,six,zero outside=not yet after=six
 tokens=t3,t1027,t3,t2051
 clear=fresh
 negative_error=id must not be negative
+per_second_calls_match_seconds=true
+per_second_value=true
+per_second_other_thread=true
+per_second_separate=true
+per_second_error=PerSecond needs a block

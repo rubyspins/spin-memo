@@ -50,4 +50,11 @@ module SpinMemo
       def fetch: (Integer id, ?untyped key) { () -> untyped } -> untyped
     end
   end
+
+  # A value recomputed at most once per second in each thread. The block gets the second.
+  class PerSecond[T]
+    def initialize: () { (Integer now) -> T } -> void
+
+    def value: () -> T
+  end
 end

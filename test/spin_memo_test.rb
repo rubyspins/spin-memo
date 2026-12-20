@@ -109,3 +109,25 @@ begin
 rescue ArgumentError => e
   puts "negative_error=#{e.message}"
 end
+
+# PerSecond: once per second per thread. Calls may straddle a second, so count seconds.
+seconds = []
+per_second = SpinMemo::PerSecond.new { |now| seconds << now; "at #{now}" }
+values = []
+3.times { values << per_second.value }
+puts "per_second_calls_match_seconds=#{seconds.length == values.uniq.length}"
+puts "per_second_value=#{values.last == "at #{seconds.last}"}"
+before = seconds.length
+Thread.new { per_second.value }.join
+puts "per_second_other_thread=#{seconds.length == before + 1}"
+other_calls = [0]
+other = SpinMemo::PerSecond.new { |now| other_calls[0] += 1; now }
+other.value
+puts "per_second_separate=#{other_calls[0] == 1}"
+
+begin
+  SpinMemo::PerSecond.new
+  puts "per_second_error=missed"
+rescue ArgumentError => e
+  puts "per_second_error=#{e.message}"
+end
