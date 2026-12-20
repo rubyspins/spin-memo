@@ -74,6 +74,9 @@ jobs:
           [ ! -x ./bin/compat-report-test ] || ./bin/compat-report-test
           ./bin/verify --index
 
+      - name: CRuby-only tests
+        run: for t in test/cruby/*_test.rb; do ruby -Ilib "$t"; done
+
   upstream-master:
     name: Track upstream matz/spinel master (non-blocking)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

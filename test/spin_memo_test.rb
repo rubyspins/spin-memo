@@ -59,20 +59,6 @@ end
 threads.each(&:join)
 puts "threads_size=#{shared.size} bytes=#{shared.bytesize}"
 
-# A forked child starts empty.
-forked = SpinMemo::Cache.new(entries: 4, bytes: 100)
-forked.fetch("k") { "parent" }
-reader, writer = IO.pipe
-pid = fork do
-  reader.close
-  writer.write(forked.fetch("k") { "child" })
-  writer.close
-end
-writer.close
-Process.wait(pid)
-puts "fork_child=#{reader.read} parent=#{forked.fetch("k") { "again" }}"
-reader.close
-
 begin
   SpinMemo::Cache.new(entries: 0, bytes: 1)
   puts "entries_error=missed"
