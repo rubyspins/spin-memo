@@ -16,6 +16,7 @@ version_moved=v2
 version_race=raced kept=fresh
 version_size=1
 threads_size=10 bytes=20
+fork_child=child parent=parent
 entries_error=entries must be a positive Integer
 slot_miss=one hit=one
 slot_key=two same=two changed=deux
