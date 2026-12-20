@@ -17,6 +17,7 @@ Gem::Specification.new do |spec|
 
   # Explicit file list works before the first git commit and ships both require spellings.
   spec.files = [
+    "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "spin.toml",
