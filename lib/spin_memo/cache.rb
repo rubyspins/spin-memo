@@ -25,6 +25,20 @@ module SpinMemo
       @seen = 0
     end
 
+    # The value kept for key, or nil without running a block. Pass version to reuse
+    # one version check across caches that share a source.
+    def read(key, version = nil)
+      at = version.nil? ? current_version : version
+      @lock.lock
+      begin
+        settle(at)
+        held = @entries[key]
+      ensure
+        @lock.unlock
+      end
+      held&.value
+    end
+
     # The value kept for key, or the block's value, kept when it is not nil and fits.
     def fetch(key)
       before = current_version

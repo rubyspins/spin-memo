@@ -27,7 +27,8 @@ avatar = AVATARS.fetch(token) { render_avatar(token) }
   empties, and a value computed while it moved is not kept.
 - A forked child starts empty.
 - Two threads that miss the same key may both run the block. The first value kept wins.
-- `delete(key)`, `clear`, `size` and `bytesize`.
+- `read(key, version = ...)`, `delete(key)`, `clear`, `size` and `bytesize`. Pass a
+  freshly read `version` to `read` to share one check across caches.
 
 Keys are not counted in `bytes`. Keep them small.
 
