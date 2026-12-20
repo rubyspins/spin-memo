@@ -12,6 +12,8 @@ delete=true again=false bytes=1
 clear_size=0 bytes=0
 struct_hit=image/svg+xml
 version_hit=v1
+version_read=v1 shared=v1 miss=true
+version_read_moved=true size=0
 version_moved=v2
 version_race=raced kept=fresh
 version_size=1

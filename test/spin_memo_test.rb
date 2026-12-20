@@ -42,7 +42,9 @@ version = [1]
 versioned = SpinMemo::Cache.new(entries: 4, bytes: 100) { version[0] }
 versioned.fetch("k") { "v1" }
 puts "version_hit=#{versioned.fetch("k") { "v1b" }}"
+puts "version_read=#{versioned.read("k")} shared=#{versioned.read("k", 1)} miss=#{versioned.read("missing").nil?}"
 version[0] = 2
+puts "version_read_moved=#{versioned.read("k", 2).nil?} size=#{versioned.size}"
 puts "version_moved=#{versioned.fetch("k") { "v2" }}"
 puts "version_race=#{versioned.fetch("r") { version[0] = 3; "raced" }} kept=#{versioned.fetch("r") { "fresh" }}"
 puts "version_size=#{versioned.size}"

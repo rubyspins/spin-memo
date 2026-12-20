@@ -19,6 +19,9 @@ module SpinMemo
   class Cache
     def initialize: (entries: Integer, bytes: Integer) ?{ () -> Integer } -> void
 
+    # The value kept for key, or nil without running a block.
+    def read: (untyped key, ?Integer? version) -> untyped
+
     # The value kept for key, or the block's value, kept when not nil and it fits.
     def fetch: (untyped key) { () -> untyped } -> untyped
 
