@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require "spin_memo"
 
 puts "version=#{SpinMemo::VERSION}"
