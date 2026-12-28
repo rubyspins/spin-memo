@@ -4,7 +4,7 @@
 
 1. Install Ruby (>= 3.2), Bundler, and Spinel (`spin` and `spinel` on `PATH`).
 2. Edit `lib/spin_memo/` and add test cases in `test/spin_memo_test.rb` (and update `test/spin_memo_test.expected` intentionally after checking CRuby output).
-3. Run `./bin/verify`. Both CRuby (isolated gem + Bundler) and Spinel (`spin test` + sibling native consumer) must match byte for byte.
+3. Run `./bin/verify`. Both CRuby (isolated gem + Bundler) and Spinel (`spin test` + sibling native consumer) must match byte for byte. Run `bin/lint` too.
 4. Keep CRuby-only test dependencies outside `test/*.rb` so `spin test` stays self-contained.
 
 ## Testing index resolution locally

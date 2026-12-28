@@ -77,14 +77,10 @@ module SpinMemo
     end
 
     # How many values are kept.
-    def size
-      @lock.synchronize { @entries.length }
-    end
+    def size = @lock.synchronize { @entries.length }
 
     # The bytesize of the values kept.
-    def bytesize
-      @lock.synchronize { @bytes }
-    end
+    def bytesize = @lock.synchronize { @bytes }
 
     private
 

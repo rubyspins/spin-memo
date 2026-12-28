@@ -11,8 +11,9 @@ Gem::Specification.new do |spec|
                      "No dependencies. Compiles natively with Spinel."
   spec.license = "MIT"
   spec.homepage = "https://github.com/rubyspins/spin-memo"
-  spec.metadata = {"changelog_uri" => "https://github.com/rubyspins/spin-memo/blob/main/CHANGELOG.md",
-                   "source_code_uri" => "https://github.com/rubyspins/spin-memo"}
+  spec.metadata = { "changelog_uri" => "https://github.com/rubyspins/spin-memo/blob/main/CHANGELOG.md",
+                   "source_code_uri" => "https://github.com/rubyspins/spin-memo",
+"rubygems_mfa_required" => "true" }
   spec.required_ruby_version = ">= 3.2"
 
   # Explicit file list works before the first git commit and ships both require spellings.
@@ -24,7 +25,7 @@ Gem::Specification.new do |spec|
     "spin-memo.rb",
     "spin_memo.rb",
     *Dir.glob("lib/**/*.rb", base: __dir__).sort,
-    *Dir.glob("sig/**/*.rbs", base: __dir__).sort,
+    *Dir.glob("sig/**/*.rbs", base: __dir__).sort
   ].uniq
   spec.require_paths = ["lib"]
   # rbs -I sig validate checks the signatures in sig/ (bin/verify runs it).

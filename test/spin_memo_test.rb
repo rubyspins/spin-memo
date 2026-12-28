@@ -8,8 +8,14 @@ puts "init_count=#{SpinMemo.init_count}"
 # Cache: fetch keeps, a hit skips the block.
 cache = SpinMemo::Cache.new(entries: 3, bytes: 10)
 calls = [0]
-puts "cache_miss=#{cache.fetch("a") { calls[0] += 1; "one" }}"
-puts "cache_hit=#{cache.fetch("a") { calls[0] += 1; "two" }}"
+puts "cache_miss=#{cache.fetch("a") do
+  calls[0] += 1
+  "one"
+end}"
+puts "cache_hit=#{cache.fetch("a") do
+  calls[0] += 1
+  "two"
+end}"
 puts "cache_calls=#{calls[0]}"
 puts "cache_size=#{cache.size} bytes=#{cache.bytesize}"
 
@@ -46,7 +52,10 @@ puts "version_read=#{versioned.read("k")} shared=#{versioned.read("k", 1)} miss=
 version[0] = 2
 puts "version_read_moved=#{versioned.read("k", 2).nil?} size=#{versioned.size}"
 puts "version_moved=#{versioned.fetch("k") { "v2" }}"
-puts "version_race=#{versioned.fetch("r") { version[0] = 3; "raced" }} kept=#{versioned.fetch("r") { "fresh" }}"
+puts "version_race=#{versioned.fetch("r") do
+  version[0] = 3
+  "raced"
+end} kept=#{versioned.fetch("r") { "fresh" }}"
 puts "version_size=#{versioned.size}"
 
 # Threads share one cache.
@@ -114,7 +123,10 @@ end
 
 # PerSecond: once per second per thread. Calls may straddle a second, so count seconds.
 seconds = []
-per_second = SpinMemo::PerSecond.new { |now| seconds << now; "at #{now}" }
+per_second = SpinMemo::PerSecond.new do |now|
+  seconds << now
+  "at #{now}"
+end
 values = []
 3.times { values << per_second.value }
 puts "per_second_calls_match_seconds=#{seconds.length == values.uniq.length}"
@@ -123,7 +135,10 @@ before = seconds.length
 Thread.new { per_second.value }.join
 puts "per_second_other_thread=#{seconds.length == before + 1}"
 other_calls = [0]
-other = SpinMemo::PerSecond.new { |now| other_calls[0] += 1; now }
+other = SpinMemo::PerSecond.new do |now|
+  other_calls[0] += 1
+  now
+end
 other.value
 puts "per_second_separate=#{other_calls[0] == 1}"
 

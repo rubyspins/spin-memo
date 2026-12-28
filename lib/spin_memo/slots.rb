@@ -39,7 +39,7 @@ module SpinMemo
         value
       end
 
-      def writes = @writes # :nodoc:
+      attr_reader :writes # :nodoc:
     end
 
     def initialize(count, bytes:)
