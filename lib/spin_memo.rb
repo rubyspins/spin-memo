@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module SpinMemo
-  VERSION = "0.1.1"
+  VERSION = "0.1.2"
 
   @init_count = (@init_count || 0) + 1
 
