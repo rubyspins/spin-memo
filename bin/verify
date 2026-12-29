@@ -242,6 +242,7 @@ end
 
 def widening_check_script
   <<~RUBY
+    require "ipaddr"
     require "spin_memo"
 
     class UntypedHelpers
@@ -256,6 +257,7 @@ def widening_check_script
     helper = UntypedHelpers.new(rand > 0.5 ? 1 : "a")
     puts helper.to_i
     puts helper.length
+    puts "hello".bytes.length
 
     class SizedValue
       def initialize(size)
@@ -265,9 +267,11 @@ def widening_check_script
       def bytesize = @size
     end
 
-    cache = SpinMemo::Cache.new(entries: 4, bytes: 100)
+    cache = SpinMemo::Cache.new(entries: 2, bytes: 100)
     value = rand > 0.5 ? "hello" : SizedValue.new(5)
     cache.fetch("a") { value }
+    cache.fetch(1) { value }
+    cache.fetch("c") { value }
     cache.delete("a")
     puts cache.size
     puts cache.bytesize
