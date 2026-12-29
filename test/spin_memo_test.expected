@@ -27,6 +27,7 @@ slot_key=two same=two changed=deux
 slot_collide=five evicted=one again
 slot_large=xxxxxxxxx kept=three
 slot_nil=true kept=zero
+slot_struct=image/svg+xml hit=image/svg+xml
 batch=six,six,zero outside=not yet after=six
 tokens=t3,t1027,t3,t2051
 clear=fresh

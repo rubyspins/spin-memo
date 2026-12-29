@@ -99,6 +99,7 @@ puts "slot_key=#{slots.fetch(2, ["v1"]) { "two" }} same=#{slots.fetch(2, ["v1"])
 puts "slot_collide=#{slots.fetch(5) { "five" }} evicted=#{slots.fetch(1) { "one again" }}"
 puts "slot_large=#{slots.fetch(3) { "x" * 9 }} kept=#{slots.fetch(3) { "three" }}"
 puts "slot_nil=#{slots.fetch(0) { nil }.nil?} kept=#{slots.fetch(0) { "zero" }}"
+puts "slot_struct=#{slots.fetch(3, "avatar") { Avatar.new("image/svg+xml", "<svg/>") }.content_type} hit=#{slots.fetch(3, "avatar") { Avatar.new("image/png", "") }.content_type}"
 
 # A batch reads one snapshot and writes when it ends.
 outside = ""

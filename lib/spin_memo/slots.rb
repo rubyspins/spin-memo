@@ -31,7 +31,7 @@ module SpinMemo
         return slot.value if slot.id == id && slot.key == key
 
         value = yield
-        unless value.nil? || value.bytesize.to_i > @bytes
+        unless value.nil? || Integer(value.bytesize) > @bytes
           saved = Slot.new(id, key, value)
           @slots[index] = saved
           @writes << saved
@@ -46,10 +46,10 @@ module SpinMemo
       raise ArgumentError, "count must be a positive Integer" unless count.is_a?(Integer) && count > 0
       raise ArgumentError, "bytes must be a positive Integer" unless bytes.is_a?(Integer) && bytes > 0
 
-      @count = count
-      @bytes = bytes
+      @count = Integer(count)
+      @bytes = Integer(bytes)
       @lock = Mutex.new
-      @slots = Array.new(count, EMPTY)
+      @slots = Array.new(@count, EMPTY)
     end
 
     # The value kept for id and key, or the block's value, kept when not nil and it fits.
@@ -70,7 +70,7 @@ module SpinMemo
 
     # Yields a Batch and returns the block's value. Its writes are made when it returns.
     def batch
-      current = Batch.new(@lock.synchronize { @slots.dup }, @count, @bytes)
+      current = Batch.new(@lock.synchronize { @slots.dup }, @count || 0, @bytes || 0)
       result = yield current
       writes = current.writes
       unless writes.empty?
