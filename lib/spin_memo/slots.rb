@@ -61,7 +61,7 @@ module SpinMemo
       return slot.value if slot.id == id && slot.key == key
 
       value = yield
-      unless value.nil? || value.bytesize.to_i > @bytes
+      unless value.nil? || Integer(value.bytesize) > @bytes
         saved = Slot.new(id, key, value)
         @lock.synchronize { @slots[index] = saved }
       end
