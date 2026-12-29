@@ -5,6 +5,7 @@ puts "init_count=#{SpinMemo.init_count}"
 
 # Cache: fetch keeps, a hit skips the block.
 cache = SpinMemo::Cache.new(entries: 3, bytes: 10)
+puts "cache_empty=#{cache.size} bytes=#{cache.bytesize}"
 calls = [0]
 puts "cache_miss=#{cache.fetch("a") do
   calls[0] += 1
@@ -39,7 +40,9 @@ Avatar = Struct.new(:content_type, :body) do
 end
 avatars = SpinMemo::Cache.new(entries: 2, bytes: 100)
 avatars.fetch(["user", 1]) { Avatar.new("image/svg+xml", "<svg/>") }
-puts "struct_hit=#{avatars.fetch(["user", 1]) { Avatar.new("image/png", "") }.content_type}"
+puts "struct_hit=#{avatars.fetch(["user", 1]) { Avatar.new("image/png", "") }.content_type} size=#{avatars.size} bytes=#{avatars.bytesize}"
+avatars.delete(["user", 1])
+puts "struct_deleted_size=#{avatars.size} bytes=#{avatars.bytesize}"
 
 # A moving version empties the cache, and a value computed while it moved isn't kept.
 version = [1]
