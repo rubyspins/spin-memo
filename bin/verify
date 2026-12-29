@@ -240,6 +240,49 @@ def load_only_script(require_spelling, const_name)
   RUBY
 end
 
+def widening_check_script
+  <<~RUBY
+    require "spin_memo"
+
+    class UntypedHelpers
+      def initialize(value)
+        @value = value
+      end
+
+      def to_i = @value
+      def length = @value
+    end
+
+    helper = UntypedHelpers.new(rand > 0.5 ? 1 : "a")
+    puts helper.to_i
+    puts helper.length
+
+    class SizedValue
+      def initialize(size)
+        @size = size
+      end
+
+      def bytesize = @size
+    end
+
+    cache = SpinMemo::Cache.new(entries: 4, bytes: 100)
+    value = rand > 0.5 ? "hello" : SizedValue.new(5)
+    cache.fetch("a") { value }
+    cache.delete("a")
+    puts cache.size
+    puts cache.bytesize
+
+    slots = SpinMemo::Slots.new(4, bytes: 100)
+    slots.fetch(1) { value }
+    slots.batch { |b| b.fetch(2) { value } }
+
+    def measure_bytesize(item) = item.bytesize
+
+    items = ["hello", 123]
+    puts measure_bytesize(items[0])
+  RUBY
+end
+
 tools = {}
 %w[ruby gem bundle spin spinel rbs].each { |tool| tools[tool] = require_tool(tool, options:) }
 
@@ -328,7 +371,6 @@ $compile_checks << { "name" => "rbs-test-compile", "status" => "pass", "detail" 
 rbs_test_out, = run_cmd([rbs_test_bin], label: "signed test binary vs #{File.basename(expected_file)}", stage: "behavior", options:)
 if rbs_test_out == expected_out
   $behavior_checks << { "name" => "rbs-test-expected", "status" => "pass", "detail" => "matched #{File.basename(expected_file)}" }
-  puts "PASS [3/5] sig/ validates, and the test built with it (--strict-rbs, -DSP_RBS_CHECK) matched #{File.basename(expected_file)}"
 else
   diff_msg = "signed test binary mismatch vs #{File.basename(expected_file)}: #{CompatReport.first_diff_line(expected_out, rbs_test_out)}"
   $behavior_checks << { "name" => "rbs-test-expected", "status" => "fail", "detail" => diff_msg }
@@ -336,6 +378,33 @@ else
     behavioral_failures << diff_msg
   else
     fail_verify("#{diff_msg}\nExpected:\n#{expected_out}\nActual:\n#{rbs_test_out}", options:)
+  end
+end
+
+# Also confirm Cache#bytesize and Cache#size infer as Integer without --rbs even when
+# unrelated classes define untyped #to_i/#length (so polymorphic .bytesize stays Integer).
+Dir.mktmpdir("spin-memo-widen-") do |wdir|
+  widen_rb = File.join(wdir, "widen.rb")
+  widen_rbs = File.join(wdir, "widen.rbs")
+  File.write(widen_rb, widening_check_script)
+  _wout, werr, = run_cmd(["spinel", "--warn-widen", "--emit-rbs", "-I", "lib", widen_rb, "-o", widen_rbs],
+    label: "spinel --warn-widen --emit-rbs (untyped-free bytesize/size)", stage: "compile", options:)
+  inferred = File.read(widen_rbs)
+  cache_block = inferred[/^class SpinMemo::Cache\n(.*?)^end$/m, 1] || ""
+  slots_block = inferred[/^class SpinMemo::Slots\n(.*?)^end$/m, 1] || ""
+  problems = []
+  problems << "Cache#bytesize did not infer as () -> Integer" unless cache_block.include?("  def bytesize: () -> Integer\n")
+  problems << "Cache#size did not infer as () -> Integer" unless cache_block.include?("  def size: () -> Integer\n")
+  problems << "Slots.@count did not infer as Integer" unless slots_block.include?("  @count: Integer\n")
+  problems << "Slots.@bytes did not infer as Integer" unless slots_block.include?("  @bytes: Integer\n")
+  problems << "measure_bytesize widened to untyped" if werr.include?("the return of `measure_bytesize` widened to untyped")
+  if problems.empty?
+    $compile_checks << { "name" => "widen-check", "status" => "pass", "detail" => "Cache#bytesize, Cache#size, Slots bounds stay Integer" }
+    puts "PASS [3/5] sig/ validates, signed test matched, and Cache#bytesize/#size stay Integer without --rbs"
+  else
+    detail = problems.join("; ")
+    $compile_checks << { "name" => "widen-check", "status" => "fail", "detail" => detail }
+    fail_verify("Widening check failed: #{detail}\n--- inferred ---\n#{inferred}\n--- stderr ---\n#{werr}", options:)
   end
 end
 
