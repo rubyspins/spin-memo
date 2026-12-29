@@ -15,8 +15,8 @@ module SpinMemo
       raise ArgumentError, "entries must be a positive Integer" unless entries.is_a?(Integer) && entries > 0
       raise ArgumentError, "bytes must be a positive Integer" unless bytes.is_a?(Integer) && bytes > 0
 
-      @max_entries = entries
-      @max_bytes = bytes
+      @max_entries = Integer(entries)
+      @max_bytes = Integer(bytes)
       @version = version
       @lock = Mutex.new
       @entries = {}
@@ -51,7 +51,7 @@ module SpinMemo
       value = yield
       return value if value.nil?
 
-      size = value.bytesize.to_i
+      size = Integer(value.bytesize)
       return value if size > @max_bytes
 
       after = current_version
@@ -66,7 +66,7 @@ module SpinMemo
     def delete(key)
       @lock.synchronize do
         held = @entries.delete(key)
-        @bytes -= held.bytes.to_i if held
+        @bytes -= Integer(held.bytes) if held
         !held.nil?
       end
     end
@@ -77,10 +77,24 @@ module SpinMemo
     end
 
     # How many values are kept.
-    def size = @lock.synchronize { @entries.length }
+    def size
+      @lock.lock
+      begin
+        Integer(@entries.length)
+      ensure
+        @lock.unlock
+      end
+    end
 
     # The bytesize of the values kept.
-    def bytesize = @lock.synchronize { @bytes }
+    def bytesize
+      @lock.lock
+      begin
+        @bytes || 0
+      ensure
+        @lock.unlock
+      end
+    end
 
     private
 
@@ -105,7 +119,7 @@ module SpinMemo
     def keep(key, value, size)
       while !@entries.empty? && (@entries.length >= @max_entries || @bytes + size > @max_bytes)
         _, dropped = @entries.shift
-        @bytes -= dropped.bytes.to_i
+        @bytes -= Integer(dropped.bytes)
       end
       @entries[key] = Entry.new(value, size)
       @bytes += size

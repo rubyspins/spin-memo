@@ -1,5 +1,6 @@
 version=0.1.2
 init_count=1
+cache_empty=0 bytes=0
 cache_miss=one
 cache_hit=one
 cache_calls=1
@@ -10,7 +11,8 @@ too_large=xxxxxxxxxxx kept=small
 nil_value=true size=2
 delete=true again=false bytes=1
 clear_size=0 bytes=0
-struct_hit=image/svg+xml
+struct_hit=image/svg+xml size=1 bytes=6
+struct_deleted_size=0 bytes=0
 version_hit=v1
 version_read=v1 shared=v1 miss=true
 version_read_moved=true size=0
@@ -25,6 +27,7 @@ slot_key=two same=two changed=deux
 slot_collide=five evicted=one again
 slot_large=xxxxxxxxx kept=three
 slot_nil=true kept=zero
+slot_struct=image/svg+xml hit=image/svg+xml
 batch=six,six,zero outside=not yet after=six
 tokens=t3,t1027,t3,t2051
 clear=fresh

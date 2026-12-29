@@ -5,6 +5,7 @@ puts "init_count=#{SpinMemo.init_count}"
 
 # Cache: fetch keeps, a hit skips the block.
 cache = SpinMemo::Cache.new(entries: 3, bytes: 10)
+puts "cache_empty=#{cache.size} bytes=#{cache.bytesize}"
 calls = [0]
 puts "cache_miss=#{cache.fetch("a") do
   calls[0] += 1
@@ -39,7 +40,9 @@ Avatar = Struct.new(:content_type, :body) do
 end
 avatars = SpinMemo::Cache.new(entries: 2, bytes: 100)
 avatars.fetch(["user", 1]) { Avatar.new("image/svg+xml", "<svg/>") }
-puts "struct_hit=#{avatars.fetch(["user", 1]) { Avatar.new("image/png", "") }.content_type}"
+puts "struct_hit=#{avatars.fetch(["user", 1]) { Avatar.new("image/png", "") }.content_type} size=#{avatars.size} bytes=#{avatars.bytesize}"
+avatars.delete(["user", 1])
+puts "struct_deleted_size=#{avatars.size} bytes=#{avatars.bytesize}"
 
 # A moving version empties the cache, and a value computed while it moved isn't kept.
 version = [1]
@@ -96,6 +99,7 @@ puts "slot_key=#{slots.fetch(2, ["v1"]) { "two" }} same=#{slots.fetch(2, ["v1"])
 puts "slot_collide=#{slots.fetch(5) { "five" }} evicted=#{slots.fetch(1) { "one again" }}"
 puts "slot_large=#{slots.fetch(3) { "x" * 9 }} kept=#{slots.fetch(3) { "three" }}"
 puts "slot_nil=#{slots.fetch(0) { nil }.nil?} kept=#{slots.fetch(0) { "zero" }}"
+puts "slot_struct=#{slots.fetch(3, "avatar") { Avatar.new("image/svg+xml", "<svg/>") }.content_type} hit=#{slots.fetch(3, "avatar") { Avatar.new("image/png", "") }.content_type}"
 
 # A batch reads one snapshot and writes when it ends.
 outside = ""
