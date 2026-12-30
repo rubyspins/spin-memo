@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 (2026-12-30)
+
+- Keep `SpinMemo::Cache#bytesize`, `SpinMemo::Cache#size`, and `SpinMemo::Slots` size
+  checks inferred as `Integer` in Spinel native builds without `--rbs`, even when other
+  classes define an untyped `#to_i` or `#length`.
+
 ## 0.1.2 (2026-12-28)
 
 - The code is formatted with [spin-lint](https://github.com/rubyspins/spin-lint). The gem's behavior does not change.
