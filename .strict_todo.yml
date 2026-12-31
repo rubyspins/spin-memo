@@ -1,0 +1,19 @@
+# What strict mode would refuse in the files that are not strict yet. Written by spin-strict --todo: fix and remove, don't add.
+strict/dynamic-call lib/spin_memo/cache.rb SpinMemo::Cache#delete nil?: 1
+strict/dynamic-call lib/spin_memo/cache.rb SpinMemo::Cache#fetch ==: 1
+strict/dynamic-call lib/spin_memo/cache.rb SpinMemo::Cache#fetch nil?: 1
+strict/dynamic-call lib/spin_memo/cache.rb SpinMemo::Cache#settle ==: 1
+strict/dynamic-call lib/spin_memo/per_second.rb SpinMemo::PerSecond#value ==: 1
+strict/dynamic-call lib/spin_memo/slots.rb SpinMemo::Slots#batch %: 1
+strict/dynamic-call lib/spin_memo/slots.rb SpinMemo::Slots#fetch ==: 2
+strict/dynamic-call lib/spin_memo/slots.rb SpinMemo::Slots#fetch nil?: 1
+strict/dynamic-call lib/spin_memo/slots.rb SpinMemo::Slots::Batch#fetch ==: 2
+strict/dynamic-call lib/spin_memo/slots.rb SpinMemo::Slots::Batch#fetch []: 1
+strict/missing-signature lib/spin_memo/slots.rb SpinMemo::Slots::Batch#initialize initialize: 1
+strict/missing-signature lib/spin_memo/slots.rb SpinMemo::Slots::Batch#writes writes: 1
+strict/widened-parameter lib/spin_memo/cache.rb SpinMemo::Cache#keep key: 1
+strict/widened-parameter lib/spin_memo/cache.rb SpinMemo::Cache#keep value: 1
+strict/widened-parameter lib/spin_memo/cache.rb SpinMemo::Cache#settle version: 1
+strict/widened-parameter lib/spin_memo/slots.rb SpinMemo::Slots::Batch#initialize slots: 1
+strict/widened-return lib/spin_memo/cache.rb SpinMemo::Cache#current_version current_version: 1
+strict/widened-return lib/spin_memo/per_second.rb SpinMemo::PerSecond#value value: 1
