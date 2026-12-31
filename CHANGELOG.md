@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 (2026-12-31)
+
+- The gem's files have no `# frozen_string_literal: true`: run Ruby with `--enable-frozen-string-literal` to freeze string literals, as Spinel does.
+
 ## 0.1.3 (2026-12-30)
 
 - Keep `SpinMemo::Cache#bytesize`, `SpinMemo::Cache#size`, and `SpinMemo::Slots` size

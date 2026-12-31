@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinMemo
   # Values by key, at most `entries` of them and `bytes` of their bytesize, oldest
   # dropped first. A value is computed outside the lock, so two threads that miss the
