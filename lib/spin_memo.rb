@@ -1,3 +1,5 @@
+# strict: true
+
 module SpinMemo
   VERSION = "0.1.4"
 
