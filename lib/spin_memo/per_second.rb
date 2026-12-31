@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinMemo
   # A value recomputed at most once per wall-clock second in each thread, with no lock:
   #
