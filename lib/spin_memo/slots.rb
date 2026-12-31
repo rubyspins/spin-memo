@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 module SpinMemo
   # A fixed number of slots, one value each, chosen by an Integer id of 0 or more
   # (id % count). A value is kept until another id lands in its slot. Fetch with a key
